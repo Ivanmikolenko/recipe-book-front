@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Книга рецептов</title>
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1>📚 Книга рецептов</h1>
+        </header>
+
+        <nav class="nav">
+            <button class="nav__btn active" data-tab="products">🍎 Продукты</button>
+            <button class="nav__btn" data-tab="dishes">🍲 Блюда</button>
+        </nav>
+
+        <main class="main">
+            <div id="products-view" class="view active"></div>
+            <div id="dishes-view" class="view"></div>
+        </main>
+    </div>
+
+    <!-- Модальное окно для продукта -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('product-modal')">&times;</span>
+            <h2 id="product-modal-title">Добавить продукт</h2>
+            <form id="product-form" onsubmit="return false;">
+                <input type="hidden" id="product-id">
+                
+                <div class="form-group">
+                    <label>Название*</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Фото (ссылки через запятую)</label>
+                    <input type="text" id="product-photos">
+                </div>
+                
+                <div class="form-group">
+                    <label>Калории на 100г*</label>
+                    <input type="number" id="product-calories" step="0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Белки на 100г*</label>
+                    <input type="number" id="product-proteins" step="0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Жиры на 100г*</label>
+                    <input type="number" id="product-fats" step="0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Углеводы на 100г*</label>
+                    <input type="number" id="product-carbs" step="0.1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Состав</label>
+                    <textarea id="product-ingredients" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Категория*</label>
+                    <select id="product-category-select" required>
+                        <option value="ОВОЩИ">Овощи</option>
+                        <option value="МЯСНОЙ">Мясной</option>
+                        <option value="ЗЕЛЕНЬ">Зелень</option>
+                        <option value="СПЕЦИИ">Специи</option>
+                        <option value="КРУПЫ">Крупы</option>
+                        <option value="КОНСЕРВЫ">Консервы</option>
+                        <option value="ЖИДКОСТЬ">Жидкость</option>
+                        <option value="СЛАДОСТИ">Сладости</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Необходимость готовки*</label>
+                    <select id="product-cooking-select" required>
+                        <option value="ГОТОВЫЙ_К_УПОТРЕБЛЕНИЮ">Готовый к употреблению</option>
+                        <option value="ТРЕБУЕТ_ПРИГОТОВЛЕНИЯ">Требует приготовления</option>
+                        <option value="ПОЛУФАБРИКАТ">Полуфабрикат</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Флаги</label>
+                    <div class="flag-filters">
+                        <label><input type="checkbox" value="ВЕГАН"> Веган</label>
+                        <label><input type="checkbox" value="БЕЗ_ГЛЮТЕНА"> Без глютена</label>
+                        <label><input type="checkbox" value="БЕЗ_САХАРА"> Без сахара</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <button type="button" class="btn" onclick="closeModal('product-modal')">Отмена</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно для блюда -->
+    <div id="dish-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('dish-modal')">&times;</span>
+            <h2 id="dish-modal-title">Добавить блюдо</h2>
+            <form id="dish-form" onsubmit="return false;">
+                <input type="hidden" id="dish-id">
+                
+                <div class="form-group">
+                    <label>Название*</label>
+                    <input type="text" id="dish-name" required>
+                    <small>Макросы: !десерт, !первое, !второе, !напиток, !салат, !суп, !перекус</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Фото (ссылки через запятую)</label>
+                    <input type="text" id="dish-photos" placeholder="http://example.com/photo1.jpg, http://example.com/photo2.jpg">
+                </div>
+                
+                <div class="form-group">
+                    <label>Вес порции (г)*</label>
+                    <input type="number" id="dish-portion-size" step="any" required value="100">
+                    <small>Вес всего блюда в граммах</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select id="dish-category-select">
+                        <option value="">— Не выбрано (будет определена из макроса) —</option>
+                        <option value="ДЕСЕРТ">Десерт</option>
+                        <option value="ПЕРВОЕ">Первое</option>
+                        <option value="ВТОРОЕ">Второе</option>
+                        <option value="НАПИТОК">Напиток</option>
+                        <option value="САЛАТ">Салат</option>
+                        <option value="СУП">Суп</option>
+                        <option value="ПЕРЕКУС">Перекус</option>
+                    </select>
+                    <small>Если не выбрано, категория будет определена по макросу в названии</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Состав блюда</label>
+                    <div id="dish-composition"></div>
+                    <button type="button" class="btn" onclick="addCompositionItem()">+ Добавить продукт</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>КБЖУ (рассчитывается автоматически)</label>
+                    <div class="nutrition-grid">
+                        <div>
+                            <label>Калории (ккал)</label>
+                            <input type="number" id="dish-calories" step="any">
+                        </div>
+                        <div>
+                            <label>Белки (г)</label>
+                            <input type="number" id="dish-proteins" step="any">
+                        </div>
+                        <div>
+                            <label>Жиры (г)</label>
+                            <input type="number" id="dish-fats" step="any">
+                        </div>
+                        <div>
+                            <label>Углеводы (г)</label>
+                            <input type="number" id="dish-carbs" step="any">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Флаги</label>
+                    <div class="flag-filters">
+                        <label><input type="checkbox" value="ВЕГАН" disabled> Веган</label>
+                        <label><input type="checkbox" value="БЕЗ_ГЛЮТЕНА" disabled> Без глютена</label>
+                        <label><input type="checkbox" value="БЕЗ_САХАРА" disabled> Без сахара</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <button type="button" class="btn" onclick="closeModal('dish-modal')">Отмена</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра -->
+    <div id="view-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('view-modal')">&times;</span>
+            <div id="view-content"></div>
+        </div>
+    </div>
+
+    <script src="./js/utils/helpers.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/modules/products.js"></script>
+    <script src="./js/modules/dishes.js"></script>
+    <script src="./js/app.js"></script>
+</body>
+</html>
